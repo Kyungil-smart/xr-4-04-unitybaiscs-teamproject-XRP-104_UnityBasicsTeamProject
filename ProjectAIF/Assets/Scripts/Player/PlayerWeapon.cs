@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using UnityEngine;
+using UnityEngine.UIElements;
 using static PlayerManager;
 
 public class PlayerWeapon : MonoBehaviour, IAttackable
@@ -10,13 +11,17 @@ public class PlayerWeapon : MonoBehaviour, IAttackable
     [SerializeField] private Camera _camera;
     [SerializeField] private GameObject GrenadePoint;
 
+    /// <summary>
+    /// í”Œë ˆì´ì–´ê°€ í˜„ì¬ ë“¤ê³ ìˆëŠ” ë¬´ê¸°ë¥¼ ì €ì¥í•˜ëŠ” ê³µê°„ì…ë‹ˆë‹¤.
+    /// </summary>
     [Header("Weapon")]
-    public GameObject Pistol;
-    public GameObject AR;
-    public GameObject Grenade;
+    [SerializeField] public GameObject Pistol;
+    [SerializeField] public GameObject Rifle;
+    [SerializeField] public GameObject Grenade;
 
-    private int _maxMagazine; // ÅºÃ¢ Max
-    private int _currentMagazine = 30; // ÇöÀç ³²Àº ¼ö
+    private int _maxMagazine; 
+    private int _currentMagazine = 30; 
+    private int _damage;
 
 
     [Header("Attack")]
@@ -24,123 +29,131 @@ public class PlayerWeapon : MonoBehaviour, IAttackable
     [SerializeField] private LayerMask _attackTargetLayer;
     [SerializeField] private int _attackDamage;
 
+    /// <summary>
+    /// ë ˆì´ìºìŠ¤íŠ¸ì— ì¡°ì¤€ëœ ìƒëŒ€ê°€ í”¼ê²©ëŒ€ìƒì´ ë§ëŠ”ì§€
+    /// ë§ë‹¤ë©´ ê·¸ íŠ¸ëœìŠ¤í¼ì„ ì €ì¥í•˜ëŠ” ê³µê°„ì…ë‹ˆë‹¤.
+    /// </summary>
     private IDamageable _targetDamagable;
     private Transform _targetTransform;
 
+    /// <summary>
+    /// í”Œë ˆì´ì–´ê°€ ë¬´ì–¸ê°€ ë™ì‘ì„í• ë•Œ ê±°ê¸°ì—ë”°ë¥¸ ì›€ì§ì„ì„ ê³„ì‚°í•˜ê¸°ìœ„í•œ ë³€ìˆ˜ë¥¼ ì €ì¥í•˜ê¸°ìœ„í•œ ê³µê°„ì…ë‹ˆë‹¤.
+    /// </summary>
     [Header("Slot")]
-    Transform _pistolSlot;
-    Transform _aRSlot;
-    Transform _gGrenadeSlot;
+    [SerializeField] private Transform _pistolSlot;
+    [SerializeField] private Transform _rifleslot;
+    [SerializeField] private Transform _grenadeSlot;
 
-    Vector3 _basePosPistol;
-    Vector3 _downPosPistol;
+    private Vector3 _basePosPistol;
+    private Vector3 _downPosPistol;
 
-    Vector3 _basePosAR;
-    Vector3 _downPosAR;
+    private Vector3 _basePosAR;
+    private Vector3 _downPosAR;
 
-    Vector3 _basePosGre;
-    Vector3 _downPosGre;
+    private Vector3 _basePosGre;
+    private Vector3 _downPosGre;
 
-    Vector3 _velocityPistol;
-    Vector3 _velocityAR;
-    Vector3 _velocityGre;
+    private Vector3 _velocityPistol;
+    private Vector3 _velocityAR;
+    private Vector3 _velocityGre;
 
     float _smoothTime = 0.15f;
-    float _roatationSpeed = 2.0f;
 
     bool _pickPistol = false;
-    bool _pickAR = false;
+    bool _pickRifle = false;
     bool _pickGrenade = false;
     bool _reLoading = false;
     bool _isThrowing = false;
     bool _isTrhowCoroutin = false;
     bool _isSwapable = true;
-    Quaternion targetRotation;
-    Vector3 ArmPos;
-    Vector3 IdleArmPos;
+    private Quaternion _targetRotation;
+    private Vector3 _armPos;
+    private Vector3 _idleArmPos;
 
-    PlayerManager _playerManager;
+    private PlayerManager _playerManager;
 
-    //============================= ÇÃ·¹ÀÌ¾î ¹«±âµ¿ÀÛ¿¡ °ü·ÃÇÑ º¯¼ö¸ñ·Ï========================
+    /// <summary>
+    /// í”Œë ˆì´ì–´ê°€ í˜„ì¬ ë“¤ê³ ìˆëŠ” ë¬´ê¸°ë¥¼ ê°ì§€í•˜ëŠ” ë³€ìˆ˜ì´ë‹¤
+    /// 1.ê¶Œì´, 2.ë¼ì´í”Œ, 3.ìˆ˜ë¥˜íƒ„
+    /// </summary>
     public int PlayerCurrentWeapon = 0;
-    int Damage;
 
     
 
     private void Start()
     {
+        CreateWeapon();
         WeaponPosCheck();
         _playerManager = PlayerManager.Instance;
-        GiveBaseWeapon();
     }
     private void Update()
     {
-        if(_playerManager != null) WeaponChange();
-        CheckCurWeapon();
         OnButton();
         VisualSwap();
-        if (Input.GetMouseButtonDown(0)) Attack(Damage);
-        
         if (_isThrowing && !_isTrhowCoroutin)
         {
             StartCoroutine(ThrowArmRotation());
         }
-        
     }
 
-    void GiveBaseWeapon()
+    /// <summary>
+    /// ì²˜ìŒ ì‹œì‘í• ë•Œ ì£¼ì–´ì ¸ì•¼í•˜ëŠ” ë¬´ê¸°ë¥¼ ìƒì„±í•©ë‹ˆë‹¤.
+    /// </summary>
+    private void CreateWeapon()
     {
-        Pistol = _playerManager.Pistol;
-        GameObject pistol = Instantiate(Pistol, _pistolSlot);
-        pistol.transform.SetParent(_pistolSlot);
+        GameObject pistol = Instantiate(Pistol);
+        pistol.transform.SetParent(_pistolSlot, false);
 
-        AR = _playerManager.AR;
-        GameObject ar = Instantiate(AR, _aRSlot);
-        ar.transform.SetParent(_aRSlot);
+        GameObject rifle = Instantiate(Rifle);
+        rifle.transform.SetParent(_rifleslot, false);
 
-        Grenade = _playerManager.Grenade;
-        GameObject grenade = Instantiate(Grenade, _gGrenadeSlot);
-        grenade.transform.SetParent(_gGrenadeSlot);
+        GameObject grenade = Instantiate(Grenade);
+        grenade.transform.SetParent(_grenadeSlot, false);
     }
-    
-    void WeaponChange()
-    {
-        /*
-        if (Pistol.GetComponent<WeaponID>().ID == _playerManager.Pistol.GetComponent<WeaponID>().ID && 
-            AR.GetComponent<WeaponID>().ID == _playerManager.AR.GetComponent<WeaponID>().ID &&
-            Grenade.GetComponent<WeaponID>().ID == _playerManager.Grenade.GetComponent<WeaponID>().ID)
-        {
-            Debug.Log($"{Pistol.GetComponent<WeaponID>().ID} == {_playerManager.Pistol.GetComponent<WeaponID>().ID}");
-            return; 
-        }
-        */
 
-        Pistol = _playerManager.Pistol;
-        GameObject pistol = Instantiate(Pistol, _pistolSlot);
-        pistol.transform.SetParent(_pistolSlot);
-
-
-        AR = _playerManager.AR;
-        GameObject ar = Instantiate(AR, _aRSlot);
-        ar.transform.SetParent(_aRSlot);
-
-        Grenade = _playerManager.Grenade;
-        GameObject grenade = Instantiate(Grenade, _gGrenadeSlot);
-        grenade.transform.SetParent(_gGrenadeSlot);
-    }
-    
-    
-    // ÇÃ·¹ÀÌ¾î°¡ ÀÔ·ÂÇÏ´Â ¸ğµç ¹öÆ°ÀÔ·ÂÀ» Ã³¸®ÇÏ´Â ÇÔ¼ö
+    /// <summary>
+    /// í”Œë ˆì´ê°€ ì…ë ¥í•˜ëŠ” ëª¨ë“  ë²„íŠ¼ì…ë ¥ì„ ì²˜ë¦¬í•©ë‹ˆë‹¤
+    /// </summary>
     private void OnButton()
     {
         if (Input.GetKeyDown(KeyCode.R))
         {
             Reload();
         }
+        if (Input.GetKeyDown(KeyCode.Alpha1))
+        {
+            PlayerCurrentWeapon = 1;
+            _pickPistol = true;
+            _pickRifle = false;
+            _pickGrenade = false;
+        }
+
+        if (Input.GetKeyDown(KeyCode.Alpha2))
+        {
+            PlayerCurrentWeapon = 2;
+            _pickPistol = false;
+            _pickRifle = true;
+            _pickGrenade = false;
+        }
+
+        if (Input.GetKeyDown(KeyCode.Alpha3))
+        {
+            PlayerCurrentWeapon = 3;
+            _pickPistol = false;
+            _pickRifle = false;
+            _pickGrenade = true;
+        }
+        if (Input.GetMouseButtonDown(0))
+        {
+            Attack(_damage);
+        }
+
     }
 
-    // ½ÃÀÛ°ú µ¿½Ã¿¡ ¹«±â½½·ÔÀÌ ¾î´ÀÀ§Ä¡¿¡ ³õ¿©¾ßÇÏ´ÂÁö °è»êÇÏ´Â ÇÔ¼öÀÔ´Ï´Ù
-    // TODO : °£ÀÌÀûÀ¸·Î ¼öÄ¡°¡ Á¶Á¤µÇ¾îÀÖÀ¸´Ï Â÷ÈÄ¿¡ ´õ¿í ÀûÀıÇÑ °ª ´ëÀÔ¿ä¸Á
+    /// <summary>
+    /// ì‹œì‘ê³¼ ë™ì‹œì— ë¬´ê¸°ìŠ¬ë¡¯ì´ ì–´ëŠìœ„ì¹˜ì— ë†“ì—¬ì•¼í•˜ëŠ”ì§€ ê³„ì‚°í•˜ëŠ” í•¨ìˆ˜ì…ë‹ˆë‹¤
+    /// TODO : ê°„ì´ì ìœ¼ë¡œ ìˆ˜ì¹˜ê°€ ì¡°ì •ë˜ì–´ìˆìœ¼ë‹ˆ ì°¨í›„ì— ë”ìš± ì ì ˆí•œ ê°’ ëŒ€ì…ìš”ë§
+    /// </summary>
     void WeaponPosCheck()
     {
         foreach (Transform Pistol in Player.GetComponentsInChildren<Transform>())
@@ -155,15 +168,15 @@ public class PlayerWeapon : MonoBehaviour, IAttackable
         _downPosPistol = _basePosPistol + Vector3.down * 0.7f;
 
 
-        foreach (Transform AR in Player.GetComponentsInChildren<Transform>())
+        foreach (Transform rifle in Player.GetComponentsInChildren<Transform>())
         {
-            if (AR.name == "ARSlot")
+            if (rifle.name == "RifleSlot")
             {
-                _aRSlot = AR;
+                _rifleslot = rifle;
                 break;
             }
         }
-        _basePosAR = _aRSlot.localPosition;
+        _basePosAR = _rifleslot.localPosition;
         _downPosAR = _basePosAR + Vector3.down * 0.7f;
 
 
@@ -171,45 +184,21 @@ public class PlayerWeapon : MonoBehaviour, IAttackable
         {
             if (Gre.name == "GrenadeSlot")
             {
-                _gGrenadeSlot = Gre;
+                _grenadeSlot = Gre;
                 break;
             }
         }
-        _basePosGre = _gGrenadeSlot.localPosition;
+        _basePosGre = _grenadeSlot.localPosition;
         _downPosGre = _basePosGre + Vector3.down * 0.7f;
 
-        IdleArmPos = _gGrenadeSlot.localPosition;
+        _idleArmPos = _grenadeSlot.localPosition;
     }
 
-    // 1,2,3 Å°ÀÔ·ÂÀ» ¹Ş°í ÇöÀç ¾î¶² ¹«±â¸¦ ¼±ÅÃÁßÀÎÁö ÀúÀåÇÏ´Â ÇÔ¼ö
-    void CheckCurWeapon()
-    {
-        if (Input.GetKeyDown(KeyCode.Alpha1))
-        {
-            PlayerCurrentWeapon = 1;
-            _pickPistol = true;
-            _pickAR = false ;
-            _pickGrenade = false ;
-        }
+    
 
-        if (Input.GetKeyDown(KeyCode.Alpha2))
-        {
-            PlayerCurrentWeapon = 2;
-            _pickPistol = false;
-            _pickAR = true;
-            _pickGrenade = false;
-        }
-
-        if (Input.GetKeyDown(KeyCode.Alpha3))
-        {
-            PlayerCurrentWeapon = 3;
-            _pickPistol = false;
-            _pickAR = false;
-            _pickGrenade = true;
-        }
-    }
-
-    // ¹«±â°¡ ½º¿ÒµÇ´Â ½Ã°¢ÀûÀÎ È¿°ú¸¦ Á¦°øÇÑ´Ù
+    /// <summary>
+    /// ë¬´ê¸°ê°€ ìŠ¤ì™‘ë˜ëŠ” ì‹œê°ì ì¸ íš¨ê³¼ë¥¼ ì œê³µí•©ë‹ˆë‹¤.
+    /// </summary>
     void VisualSwap()
     {
         if (_isSwapable == false)
@@ -227,11 +216,11 @@ public class PlayerWeapon : MonoBehaviour, IAttackable
         _smoothTime
         );
 
-        Vector3 TargetAR = _pickAR ? _basePosAR : _downPosAR;
+        Vector3 TargetAR = _pickRifle ? _basePosAR : _downPosAR;
 
-        _aRSlot.localPosition = Vector3.SmoothDamp
+        _rifleslot.localPosition = Vector3.SmoothDamp
         (
-        _aRSlot.localPosition,
+        _rifleslot.localPosition,
         TargetAR,
         ref _velocityAR,
         _smoothTime
@@ -239,16 +228,18 @@ public class PlayerWeapon : MonoBehaviour, IAttackable
 
         Vector3 TargetGre = _pickGrenade ? _basePosGre : _downPosGre;
 
-        _gGrenadeSlot.localPosition = Vector3.SmoothDamp
+        _grenadeSlot.localPosition = Vector3.SmoothDamp
         (
-        _gGrenadeSlot.localPosition,
+        _grenadeSlot.localPosition,
         TargetGre,
         ref _velocityGre,
         _smoothTime
         );
     }
 
-    
+    /// <summary>
+    /// ë§ˆìš°ìŠ¤ ì¢Œí´ë¦­ì‹œ ì‹¤ì œë¡œ ê³µê²©ì„ ìˆ˜í–‰í•˜ëŠ” ë¡œì§ì„ ì‹¤í–‰í•©ë‹ˆë‹¤
+    /// </summary>
 
     public void Attack(int damage)
     {
@@ -272,6 +263,9 @@ public class PlayerWeapon : MonoBehaviour, IAttackable
         }
     }
 
+    /// <summary>
+    /// ë ˆì´ìºìŠ¤íŠ¸ì— ì¡íŒ ì—ë„ˆë¯¸ ë ˆì´ì–´ì˜ ê°ì²´ë¥¼ ì €ì¥í•©ë‹ˆë‹¤
+    /// </summary>
     private void DetectTarget()
     {
         Ray ray = _camera.ScreenPointToRay(Input.mousePosition);
@@ -292,7 +286,7 @@ public class PlayerWeapon : MonoBehaviour, IAttackable
         }
     }
 
-    //±ÇÃÑ ARÀÇ °æ¿ì µ¥¹ÌÁö¸¦ÁÜ
+    // ê¶Œì´ê³¼ Rifleì˜ ê²½ìš° ë°ë¯¸ì§€ë¥¼ì¤Œ
     private void Fire()
     {
         _isSwapable = false;
@@ -305,12 +299,12 @@ public class PlayerWeapon : MonoBehaviour, IAttackable
             return;
         }
 
-        // TODO : ¸ó½ºÅÍ¿¡°Ô µ¥¹ÌÁö¸¦ ÁÖ´Â ±â´É
+        // TODO : ëª¬ìŠ¤í„°ì—ê²Œ ë°ë¯¸ì§€ë¥¼ ì£¼ëŠ” ê¸°ëŠ¥
 
         _isSwapable = true;
     }
 
-    //ÀåÀüÇÒ°ÍÀº ¸í·ÉÇÏ´Â ÇÔ¼ö
+    // ì¥ì „í• ê²ƒì€ ëª…ë ¹í•˜ëŠ” í•¨ìˆ˜
     private void Reload()
     {
         if (_reLoading) return;
@@ -320,23 +314,23 @@ public class PlayerWeapon : MonoBehaviour, IAttackable
         StartCoroutine(ReLoadRoutine());
     }
 
-    // ÀåÀüÇÏ´Â ¸ğ¼Ç ÃÑ±¸¸¦ »ìÂ¦ ÇÃ·¹ÀÌÂÊÀ¸·Î µ¹¸®¸ç ÇöÀç ÃÑ¾Ë¼ö°¡ ÀåÀüµË´Ï´Ù
+    // ì¥ì „í•˜ëŠ” ëª¨ì…˜ ì´êµ¬ë¥¼ ì‚´ì§ í”Œë ˆì´ìª½ìœ¼ë¡œ ëŒë¦¬ë©° í˜„ì¬ ì´ì•Œìˆ˜ê°€ ì¥ì „ë©ë‹ˆë‹¤
     private IEnumerator ReLoadRoutine()
     {
 
         if (PlayerCurrentWeapon == 1)
         {
-            targetRotation = _pistolSlot.localRotation * Quaternion.Euler(0, -45, 0);
+            _targetRotation = _pistolSlot.localRotation * Quaternion.Euler(0, -45, 0);
             
-            // TODO : »ç¿îµå ÀÔ·Â  Ã¶ÄÀ! ÀåÀü¼Ò¸®!
+            // TODO : ì‚¬ìš´ë“œ ì…ë ¥  ì² ì»¥! ì¥ì „ì†Œë¦¬!
 
 
-            while (Quaternion.Angle(_pistolSlot.localRotation, targetRotation) > 0.1f)
+            while (Quaternion.Angle(_pistolSlot.localRotation, _targetRotation) > 0.1f)
             {
                 _pistolSlot.localRotation = Quaternion.RotateTowards
                 (
                 _pistolSlot.localRotation,
-                targetRotation,
+                _targetRotation,
                 100f * Time.deltaTime
                 );
 
@@ -346,13 +340,13 @@ public class PlayerWeapon : MonoBehaviour, IAttackable
             yield return new WaitForSeconds(1f);
             _currentMagazine = _maxMagazine;
 
-            targetRotation = _pistolSlot.localRotation * Quaternion.Euler(0, 45, 0);
-            while (Quaternion.Angle(_pistolSlot.localRotation, targetRotation) > 0.1f)
+            _targetRotation = _pistolSlot.localRotation * Quaternion.Euler(0, 45, 0);
+            while (Quaternion.Angle(_pistolSlot.localRotation, _targetRotation) > 0.1f)
             {
                 _pistolSlot.localRotation = Quaternion.RotateTowards
                 (
                 _pistolSlot.localRotation,
-                targetRotation,
+                _targetRotation,
                 100f * Time.deltaTime
                 );
 
@@ -365,17 +359,17 @@ public class PlayerWeapon : MonoBehaviour, IAttackable
 
         if (PlayerCurrentWeapon == 2)
         {
-            targetRotation = _aRSlot.localRotation * Quaternion.Euler(0, -45, 0);
+            _targetRotation = _rifleslot.localRotation * Quaternion.Euler(0, -45, 0);
 
-            // TODO : »ç¿îµå ÀÔ·Â  Ã¶ÄÀ! ÀåÀü¼Ò¸®!
+            // TODO : ì‚¬ìš´ë“œ ì…ë ¥  ì² ì»¥! ì¥ì „ì†Œë¦¬!
 
 
-            while (Quaternion.Angle(_aRSlot.localRotation, targetRotation) > 0.1f)
+            while (Quaternion.Angle(_rifleslot.localRotation, _targetRotation) > 0.1f)
             {
-                _aRSlot.localRotation = Quaternion.RotateTowards
+                _rifleslot.localRotation = Quaternion.RotateTowards
                 (
-                _aRSlot.localRotation,
-                targetRotation,
+                _rifleslot.localRotation,
+                _targetRotation,
                 100f * Time.deltaTime
                 );
 
@@ -385,13 +379,13 @@ public class PlayerWeapon : MonoBehaviour, IAttackable
             yield return new WaitForSeconds(1f);
             _currentMagazine = _maxMagazine;
 
-            targetRotation = _aRSlot.localRotation * Quaternion.Euler(0, 45, 0);
-            while (Quaternion.Angle(_aRSlot.localRotation, targetRotation) > 0.1f)
+            _targetRotation = _rifleslot.localRotation * Quaternion.Euler(0, 45, 0);
+            while (Quaternion.Angle(_rifleslot.localRotation, _targetRotation) > 0.1f)
             {
-                _aRSlot.localRotation = Quaternion.RotateTowards
+                _rifleslot.localRotation = Quaternion.RotateTowards
                 (
-                _aRSlot.localRotation,
-                targetRotation,
+                _rifleslot.localRotation,
+                _targetRotation,
                 100f * Time.deltaTime
                 );
 
@@ -405,42 +399,48 @@ public class PlayerWeapon : MonoBehaviour, IAttackable
 
     }
 
-    // ¼ö·ùÅºÀ» ´øÁö´Â ¸ğ¼Ç°ú ¼ö·ùÅº»ı¼º¹× Æ÷¹°¼± °¢µµ·Î ¹ß»çÇÏ´Â ±â´ÉÀ» ´ãÀº ÇÔ¼ö
+    // ìˆ˜ë¥˜íƒ„ì„ ë˜ì§€ëŠ” ëª¨ì…˜ê³¼ ìˆ˜ë¥˜íƒ„ìƒì„±ë° í¬ë¬¼ì„  ê°ë„ë¡œ ë°œì‚¬í•˜ëŠ” ê¸°ëŠ¥ì„ ë‹´ì€ í•¨ìˆ˜
     void Throw()
     {
         _isThrowing = true;
         _isSwapable = false;
-        // ¼ö·ùÅº ÅõÃ´½Ã ÆÈÈ¸Àü °¢µµ °è»ê
-        ArmPos = _gGrenadeSlot.localPosition + new Vector3(0.6f, 1.6f, -0.45f);
+        // ìˆ˜ë¥˜íƒ„ íˆ¬ì²™ì‹œ íŒ”íšŒì „ ê°ë„ ê³„ì‚°
+        _armPos = _grenadeSlot.localPosition + new Vector3(0.6f, 1.6f, -0.45f);
     }
 
     IEnumerator ThrowArmRotation()
     {
         _isTrhowCoroutin = true;
-
-        while (Vector3.Distance(_gGrenadeSlot.localPosition, ArmPos) > 0.01f)
+        /// <summary>
+        /// ì‹¤ì œ ìˆ˜ë¥˜íƒ„ì´ ì•„ë‹Œ í”Œë ˆì´ì–´ê°€ ì†ì— ë“¤ê³ ìˆë˜ ì´ë¯¸ì§€ê°€ í™”ë©´ë°”ê¹¥ìœ¼ë¡œ ë²—ì–´ë‚œë‹¤
+        /// </summary>
+        while (Vector3.Distance(_grenadeSlot.localPosition, _armPos) > 0.01f)
         {
-            _gGrenadeSlot.localPosition = Vector3.SmoothDamp
+            _grenadeSlot.localPosition = Vector3.SmoothDamp
             (
-                _gGrenadeSlot.localPosition,
-                ArmPos,
+                _grenadeSlot.localPosition,
+                _armPos,
                 ref _velocityGre,
                 _smoothTime
             );
 
             yield return null;
         }
-
+        // ì—¬ê¸°ì„œ ìˆ˜ë¥˜íƒ„ ìƒì„± ë° íˆ¬ì²™
         GrenadeInstantiate();
+        // 5ì´ˆ ëŒ€ê¸°
         yield return new WaitForSeconds(0.5f);
         _velocityGre = Vector3.down * 0.5f;
 
-        while (Vector3.Distance(_gGrenadeSlot.localPosition, IdleArmPos) > 0.01f)
+        /// <summary>
+        /// í™”ë©´ë°–ìœ¼ë¡œ ë²—ì–´ë‚¬ë˜ ìˆ˜ë¥˜íƒ„ ì´ë¯¸ì§€ê°€ ë‹¤ì‹œ í™”ë©´ì•ˆìœ¼ë¡œ ëŒì•„ì˜¨ë‹¤.
+        /// </summary>
+        while (Vector3.Distance(_grenadeSlot.localPosition, _idleArmPos) > 0.01f)
         {
-            _gGrenadeSlot.localPosition = Vector3.SmoothDamp
+            _grenadeSlot.localPosition = Vector3.SmoothDamp
             (
-                _gGrenadeSlot.localPosition,
-                IdleArmPos,
+                _grenadeSlot.localPosition,
+                _idleArmPos,
                 ref _velocityGre,
                 _smoothTime
             );
@@ -453,6 +453,9 @@ public class PlayerWeapon : MonoBehaviour, IAttackable
         _isSwapable = true;
     }
 
+    /// <summary>
+    /// ìˆ˜ë¥˜íƒ„ì´ ìƒì„±ëœ ì´í›„ í¬ë¬¼ì„ ì„ ê·¸ë¦¬ë©° ë‚ ì•„ê°€ëŠ” ì½”ë“œ
+    /// </summary>
     void GrenadeInstantiate()
     {
         GameObject grenadeObj = Instantiate(Grenade, GrenadePoint.transform.position, GrenadePoint.transform.rotation);
@@ -464,7 +467,7 @@ public class PlayerWeapon : MonoBehaviour, IAttackable
         col.radius = 0.15f;      
         col.isTrigger = false;
 
-        Vector3 throwDir = GrenadePoint.transform.forward * 14f + GrenadePoint.transform.up * 8f;
+        Vector3 throwDir = GrenadePoint.transform.forward * 12f + GrenadePoint.transform.up * 6f;
 
         rb.AddForce(throwDir, ForceMode.Impulse);
     }

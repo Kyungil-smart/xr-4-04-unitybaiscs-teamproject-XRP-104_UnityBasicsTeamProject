@@ -11,9 +11,9 @@ GameObject:
   - component: {fileID: 3774025306955023085}
   - component: {fileID: 8547141819342712523}
   - component: {fileID: 493962983854077547}
-  - component: {fileID: 2609325183982840630}
+  - component: {fileID: 3661902181640005551}
   m_Layer: 0
-  m_Name: TestPistol2
+  m_Name: TestRifle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -62,7 +62,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 6aed19bc61856304b8d5d80a3965a890, type: 2}
+  - {fileID: 2100000, guid: b04e2c65ff36d014da6675ad9ad183d4, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -84,7 +84,7 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &2609325183982840630
+--- !u!114 &3661902181640005551
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -93,6 +93,19 @@ MonoBehaviour:
   m_GameObject: {fileID: 6712958816944520016}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0a40013a39a46ef4d95f8a6b0c46090f, type: 3}
+  m_Script: {fileID: 11500000, guid: dff5a82810e38c64d96a030ae02c9442, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  Damage: 10
+  CriticalChance: 0
+  CriticalDamage: 15
+  Magazine: 30
+  AttackRate: 0.3
+  MinDamage: 5
+  MaxDamage: 30
+  MinCritChance: 0
+  MaxCritChance: 0.2
+  MinCritDamage: 10
+  MaxCritDamage: 40
+  MinMagazine: 30
+  MaxMagazine: 45
