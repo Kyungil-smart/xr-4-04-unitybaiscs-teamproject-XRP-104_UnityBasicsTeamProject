@@ -1,0 +1,22 @@
+﻿{
+  "resource" : [
+  {
+    "id": 2100,
+    "gold": 1,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2101,
+    "gold": 2,
+    "DropItemId": null,
+    "DropProp": 0
+  },
+  {
+    "id": 2102,
+    "gold": 3,
+    "DropItemId": null,
+    "DropProp": 0
+  }
+]
+}
