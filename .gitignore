@@ -12,6 +12,8 @@
 /[Uu]ser[Ss]ettings/
 *.log
 
+
+/Assets/Imports/
 # By default unity supports Blender asset imports, *.blend1 blender files do not need to be commited to version control.
 *.blend1
 *.blend1.meta
@@ -100,3 +102,5 @@ InitTestScene*.unity*
 
 # Ignore imported assets
 Assets/Imports/**
+
+Assets/Test/**
