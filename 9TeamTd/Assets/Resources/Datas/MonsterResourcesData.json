@@ -1,0 +1,226 @@
+﻿{
+  "resource" : [
+  {
+    "id": 2100,
+    "gold": 5,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2101,
+    "gold": 5,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2102,
+    "gold": 6,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2103,
+    "gold": 6,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2104,
+    "gold": 7,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2105,
+    "gold": 7,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2106,
+    "gold": 8,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2107,
+    "gold": 8,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2108,
+    "gold": 8,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2109,
+    "gold": 9,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2110,
+    "gold": 9,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2111,
+    "gold": 9,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2112,
+    "gold": 10,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2113,
+    "gold": 10,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2114,
+    "gold": 11,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2115,
+    "gold": 11,
+    "DropItemId": "1",
+    "DropProp": 1
+  },
+  {
+    "id": 2120,
+    "gold": 8,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2121,
+    "gold": 8,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2122,
+    "gold": 9,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2123,
+    "gold": 10,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2124,
+    "gold": 11,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2125,
+    "gold": 12,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2126,
+    "gold": 13,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2127,
+    "gold": 14,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2128,
+    "gold": 15,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2129,
+    "gold": 16,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2130,
+    "gold": 200,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2131,
+    "gold": 220,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2132,
+    "gold": 250,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2133,
+    "gold": 300,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2134,
+    "gold": 350,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2135,
+    "gold": 400,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2136,
+    "gold": 450,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2137,
+    "gold": 500,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2138,
+    "gold": 550,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2139,
+    "gold": 600,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  },
+  {
+    "id": 2140,
+    "gold": 650,
+    "DropItemId": "\"\"",
+    "DropProp": 0
+  }
+]
+}
